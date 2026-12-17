@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+.vercel/
+.playwright-mcp/
+.worktrees/
+*.log
+next-env.d.ts
+design/시안/
