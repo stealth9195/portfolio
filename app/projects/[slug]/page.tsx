@@ -36,6 +36,9 @@ const ArrowRight = () => (
   <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
 
+// 수치처럼 짧은 값은 크게, 문장으로 쓴 차이는 본문 크기로 보여 준다.
+const isShort = (t: string) => t.length <= 8;
+
 // 아직 받지 못한 내용이 들어갈 자리
 function Pending() {
   return <p className="pending">작성 예정</p>;
@@ -79,10 +82,13 @@ export default async function CasePage({ params }: Props) {
             <h2 id="role-title">내 역할과 판단</h2>
             <p className="prose">{p.role}</p>
             <ul className="decisions">
-              {p.decisions.map((t) => (
-                <li key={t}>
+              {p.decisions.map((d) => (
+                <li key={d.title}>
                   <span className="dot" aria-hidden="true" />
-                  <span>{t}</span>
+                  <div>
+                    <h3>{d.title}</h3>
+                    <p>{d.body}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -112,12 +118,21 @@ export default async function CasePage({ params }: Props) {
 
           <section id="result" aria-labelledby="result-title">
             <h2 id="result-title">결과</h2>
-            <div className="metrics">
-              {p.metrics.map((m) => (
-                <div className="metric" key={m.label}>
-                  <p className="metric-label">{m.label}</p>
-                  <p className={m.isText ? "metric-value is-text" : "metric-value"}>{m.value}</p>
-                  <p className="metric-note">{m.note}</p>
+            <div className="changes">
+              {p.changes.map((c) => (
+                <div className="change" key={c.label}>
+                  <h3>{c.label}</h3>
+                  <dl>
+                    <div>
+                      <dt>이전</dt>
+                      <dd className={isShort(c.before) ? "is-figure" : undefined}>{c.before}</dd>
+                    </div>
+                    <div>
+                      <dt>이후</dt>
+                      <dd className={isShort(c.after) ? "is-figure" : undefined}>{c.after}</dd>
+                    </div>
+                  </dl>
+                  {c.note && <p className="change-note">{c.note}</p>}
                 </div>
               ))}
             </div>
