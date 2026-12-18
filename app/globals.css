@@ -406,6 +406,7 @@ a.card { cursor: pointer; }
 }
 
 .case-lead {
+  white-space: pre-line; /* 문구에 넣은 줄바꿈(\n)을 그대로 보여 준다 */
   max-width: 36em;
   margin-top: var(--s-16);
   font-size: var(--fs-20);
