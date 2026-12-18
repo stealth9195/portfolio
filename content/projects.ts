@@ -113,7 +113,9 @@ export const projects: Project[] = [
       { src: mos2, alt: "장면 그림과 본문이 나오는 이야기 읽기 화면", caption: "이야기 읽기" },
       { src: mos3, alt: "세 가지 선택지가 나오는 화면", caption: "선택지" },
     ],
-    learned: [],
+    learned: [
+      "LLM에게 프롬프트만으로 규칙을 지키라고 말하는 것보다, 허용할 것과 막을 것을 화이트리스트와 블랙리스트로 나누고 프롬프트만으로 고쳐지지 않는 부분은 서버 코드로 검사하는 편이 낫다는 것을 배웠습니다.",
+    ],
     links: [
       { label: "GitHub", text: "github.com/stealth9195/my-own-story", href: "https://github.com/stealth9195/my-own-story" },
       { label: "서비스", text: "my-own-story.pages.dev", href: "https://my-own-story.pages.dev" },
@@ -208,7 +210,10 @@ export const projects: Project[] = [
       { src: fm3, alt: "추천 메시지와 영화 포스터가 나오는 추천 결과 화면", caption: "추천 결과" },
       { src: fm4, alt: "추천 이유와 관객 반응 요약이 나오는 화면", caption: "추천 이유와 관객 반응" },
     ],
-    learned: [],
+    learned: [
+      "추천이라는 주제는 생각보다 어려웠습니다. 한정된 기간과 한정된 데이터로 사용자가 만족하는 추천을 만들려고 했지만, 더 좋은 추천을 하려면 사용자의 데이터가 쌓여야 한다는 것을 알게 됐습니다.",
+      "추천 과정에서 데이터를 수집해 쌓고, 그 데이터를 근거로 추천하는 파이프라인을 설계하고 싶었지만 시간 관계상 진행하지 못해 아쉬웠습니다. 앞으로 개인적으로 해 볼 과제입니다.",
+    ],
     links: [
       { label: "GitHub", text: "github.com/think2output/feelm", href: "https://github.com/think2output/feelm" },
       { label: "서비스", text: "feelm-movie.vercel.app", href: "https://feelm-movie.vercel.app" },
@@ -312,7 +317,10 @@ export const projects: Project[] = [
       { src: sd2, alt: "사진 속 책에 번호와 위치 상자가 표시된 AI 인식 결과 확인 화면", caption: "AI 인식 결과 확인" },
       { src: sd4, alt: "철학 도서를 검색한 결과 화면", caption: "검색" },
     ],
-    learned: [],
+    learned: [
+      "첫 프로젝트라 기획서 없이 원하는 기능을 하나씩 붙여 나갔습니다. 그래서 개선할 여지가 많이 남았습니다.",
+      "CS 기초와 백엔드에 대한 이해가 더 깊었다면 처음부터 더 짜임새 있게 설계할 수 있었을 것이라는 아쉬움이 컸습니다.",
+    ],
     links: [
       { label: "GitHub", text: "github.com/stealth9195/smart-drawer", href: "https://github.com/stealth9195/smart-drawer" },
       { label: "서비스", text: "smart-drawer.bde96.com", href: "https://smart-drawer.bde96.com" },
