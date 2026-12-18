@@ -1,0 +1,9 @@
+// portfolio.bde96.com은 Cloudflare Worker "portfolio"가 정적 파일을 제공한다.
+// npm run build로 out/을 만든 뒤 npx wrangler deploy로 올린다.
+{
+  "name": "portfolio",
+  "compatibility_date": "2026-12-08",
+  "assets": { "directory": "./out", "not_found_handling": "404-page" },
+  "workers_dev": false,
+  "routes": [{ "pattern": "portfolio.bde96.com", "custom_domain": true }]
+}

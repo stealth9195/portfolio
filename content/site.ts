@@ -33,7 +33,7 @@ export const site = {
   },
   contact: {
     github: "github.com/stealth9195",
-    email: null as string | null,
+    email: "bestdevever96@gmail.com" as string | null,
     resumePdf: null as string | null,
   },
 };

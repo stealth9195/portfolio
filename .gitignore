@@ -10,3 +10,4 @@ out/
 *.log
 next-env.d.ts
 design/시안/
+.wrangler/
