@@ -320,6 +320,7 @@ export const projects: Project[] = [
     learned: [
       "첫 프로젝트라 기획서 없이 원하는 기능을 하나씩 붙여 나갔습니다. 그래서 개선할 여지가 많이 남았습니다.",
       "CS 기초와 백엔드에 대한 이해가 더 깊었다면 처음부터 더 짜임새 있게 설계할 수 있었을 것이라는 아쉬움이 컸습니다.",
+      "그래서 백엔드 개발자의 입장에서 서버와 DB 단에서 고려할 사항을 하나씩 따져 보면서 다시 작업해 보고 싶습니다.",
     ],
     links: [
       { label: "GitHub", text: "github.com/stealth9195/smart-drawer", href: "https://github.com/stealth9195/smart-drawer" },
