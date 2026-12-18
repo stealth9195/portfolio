@@ -11,3 +11,7 @@ out/
 next-env.d.ts
 design/시안/
 .wrangler/
+
+# 공개하지 않는 문서(대화 원문 인용, PC 폴더 경로가 들어 있음)
+brand-근거.md
+rules/웹-사이트.md
