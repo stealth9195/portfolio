@@ -383,6 +383,8 @@ a.card { cursor: pointer; }
 }
 
 .site-footer { padding: var(--s-32) 0 var(--s-48); font-size: var(--fs-12); color: var(--c-text-3); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-16); }
+.footer-inner a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-14); color: var(--c-text-2); }
 
 /* ============ case.html ============ */
 .case-head { padding: var(--s-48) 0 var(--s-40); }
@@ -666,6 +668,44 @@ a.card { cursor: pointer; }
   .case-pager { grid-template-columns: 1fr; }
   .case-pager a + a { border-left: 0; border-top: var(--line); padding-left: 0; text-align: left; justify-items: start; }
   .pager-title { font-size: var(--fs-18); }
+}
+
+/* ---------- 용어 정리 ---------- */
+/* 용어 하나가 한 줄: 왼쪽에 이름, 오른쪽에 뜻과 비유. 휴대폰에서는 위아래로 쌓는다 */
+.terms { max-width: 48em; }
+.term {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: var(--s-24);
+  padding: var(--s-20) 0;
+  border-top: var(--line);
+  scroll-margin-top: calc(var(--header-h) + var(--s-24));
+}
+.term:last-child { border-bottom: var(--line); }
+.term-name { display: block; font-size: var(--fs-18); font-weight: 600; line-height: 1.4; }
+.term-full { display: block; margin-top: var(--s-4); font-size: var(--fs-14); color: var(--c-text-3); }
+.term-def { font-size: var(--fs-16); line-height: 1.75; }
+.term-analogy {
+  margin-top: var(--s-12);
+  padding: var(--s-12) var(--s-16);
+  background: var(--c-bg-2);
+  border-radius: var(--radius);
+  font-size: var(--fs-16);
+  line-height: 1.75;
+  color: var(--c-text-2);
+}
+.term-tag {
+  display: inline-block;
+  margin-right: var(--s-8);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--c-text);
+}
+@media (max-width: 999px) {
+  .term { scroll-margin-top: calc(var(--header-h) + 64px); }
+}
+@media (max-width: 767px) {
+  .term { grid-template-columns: 1fr; gap: var(--s-8); }
 }
 
 /* ---------- 없는 주소 ---------- */

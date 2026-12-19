@@ -39,7 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </header>
         <main id="main">{children}</main>
         <footer className="site-footer">
-          <div className="wrap">{site.title}</div>
+          <div className="wrap footer-inner">
+            <span>{site.title}</span>
+            <Link href="/term">용어 정리</Link>
+          </div>
         </footer>
       </body>
     </html>
