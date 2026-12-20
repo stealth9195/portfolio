@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Toc from "@/components/Toc";
+import TermSearch from "@/components/TermSearch";
 import { termGroups } from "@/content/terms";
 
 export const metadata: Metadata = {
@@ -9,6 +10,8 @@ export const metadata: Metadata = {
 
 // 케이스 상세와 같은 틀(왼쪽 목차 + 본문)을 쓰고, 목차에는 분야를 둔다.
 const SECTIONS = termGroups.map((g) => ({ id: g.id, label: g.label }));
+// 검색에는 뜻과 비유를 빼고 이름만 넘긴다.
+const ITEMS = termGroups.flatMap((g) => g.terms.map(({ id, name, full }) => ({ id, name, full })));
 
 export default function TermPage() {
   return (
@@ -21,7 +24,11 @@ export default function TermPage() {
       </div>
 
       <div className="case-layout">
-        <Toc items={SECTIONS} />
+        {/* 데스크톱에서는 검색창과 목차가 함께 왼쪽에 따라와서, 이동한 뒤에도 바로 다시 검색할 수 있다 */}
+        <aside className="term-side">
+          <TermSearch items={ITEMS} />
+          <Toc items={SECTIONS} />
+        </aside>
 
         <div className="case-body">
           {termGroups.map((g) => (
