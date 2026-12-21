@@ -410,10 +410,16 @@ a.work-more:active { transform: scale(0.97); }
   to { transform: scaleX(1); }
 }
 .work.is-running .work-progress { animation-play-state: running; }
-/* 읽는 동안 넘어가지 않게: 마우스를 올렸거나 키보드로 안쪽을 짚고 있으면 멈춘다 */
-.work.is-running .work-pin:has(:focus-visible) .work-progress { animation-play-state: paused; }
+/* 읽는 동안 넘어가지 않게 멈추는 조건은 좁게 둔다.
+   예전에는 구역 전체에 마우스가 있거나, 이름 버튼에 키보드 포커스 표시가 남아 있어도 멈춰서
+   마우스를 화면 가운데 두거나 버튼을 누른 뒤 화살표로 스크롤하면 넘김이 멈춘 채로 남았다.
+   - 마우스: 현재 프로젝트의 글(이름, 설명, 칩, 버튼)이나 캡처 위에 있을 때만. 빈 곳은 해당하지 않는다
+   - 키보드: 사례 보기 링크에 포커스가 있을 때만 */
+.work.is-running .work-pin:has(.is-active .work-more:focus-visible) .work-progress { animation-play-state: paused; }
 @media (hover: hover) {
-  .work.is-running .work-pin:hover .work-progress { animation-play-state: paused; }
+  .work.is-running .work-pin:has(.is-active .work-text > :hover, .is-active .work-shots figure:hover) .work-progress {
+    animation-play-state: paused;
+  }
 }
 .work-toggle {
   display: grid;
