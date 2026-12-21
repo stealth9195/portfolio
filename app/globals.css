@@ -41,6 +41,9 @@
   --line-lite: 1px solid var(--c-line-lite);
 
   --ease: 200ms ease-in-out;
+  /* 나타나고 바뀌는 움직임: 빠르게 출발해 천천히 멈춘다 */
+  --ease-out: cubic-bezier(.165, .84, .44, 1);
+  --dur-slow: 450ms;
   --page-pad: var(--s-48);
   --page-max: 1200px;
   --header-h: 60px;
@@ -197,19 +200,29 @@ a {
   font-size: var(--fs-16);
   font-weight: 600;
   text-decoration: none;
-  transition: background var(--ease);
+  transition: background var(--ease), transform 150ms var(--ease-out);
 }
+.btn-primary:active { transform: scale(0.97); }
 @media (hover: hover) {
   .btn-primary:hover { background: var(--c-text-2); color: var(--c-bg); }
 }
 
+/* 대표 역량: 이름은 늘 보이고, 누른 항목의 설명만 펼친다 */
 .skills { border-top: 1px solid var(--c-text); }
-.skill {
+.skill { border-bottom: 1px solid var(--c-line-lite); }
+.skill-head {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr);
+  grid-template-columns: 8px minmax(0, 1fr) 16px;
   column-gap: var(--s-16);
+  align-items: start;
+  width: 100%;
   padding: var(--s-20) 0;
-  border-bottom: 1px solid var(--c-line-lite);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 .dot {
   display: block;
@@ -218,8 +231,59 @@ a {
   margin-top: 8px;
   background: var(--c-accent);
 }
+/* 접힌 항목의 점은 회색, 펼친 항목만 오렌지 */
+.skill-head .dot { background: var(--c-line); transition: background-color var(--ease); }
+.skill.is-open .skill-head .dot { background: var(--c-accent); }
 .skill-name { display: block; font-size: var(--fs-18); font-weight: 600; }
-.skill-desc { display: block; margin-top: var(--s-4); font-size: var(--fs-16); color: var(--c-text-2); }
+.skill-mark { --icon-size: 16px; margin-top: 6px; color: var(--c-text-3); transition: color var(--ease); }
+/* + 의 세로선을 눕혀 - 로 바꾼다 */
+.skill-mark-v { transform-origin: center; transition: transform var(--dur-slow) var(--ease-out); }
+.skill.is-open .skill-mark-v { transform: rotate(90deg); }
+@media (hover: hover) {
+  .skill-head:hover .skill-mark { color: var(--c-text); }
+}
+.skill-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows var(--dur-slow) var(--ease-out), opacity var(--ease);
+}
+.skill-fold > div { overflow: hidden; }
+.skill.is-open .skill-fold { grid-template-rows: 1fr; opacity: 1; }
+.skill-desc { display: block; padding: 0 var(--s-32) var(--s-20) var(--s-24); font-size: var(--fs-16); color: var(--c-text-2); }
+
+/* 첫 화면에 들어올 때: 제목, 소개, 버튼, 역량 순서로 한 번만 올라오며 나타난다 */
+.enter { animation: enter var(--dur-slow) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes enter {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* 스크롤하다 화면에 들어오는 요소 (components/Reveal.tsx가 값을 바꾼다) */
+[data-reveal] { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
+[data-reveal="wait"] { opacity: 0; transform: translateY(12px); }
+.about-block:nth-child(2) { transition-delay: 70ms; }
+.about-block:nth-child(3) { transition-delay: 140ms; }
+
+/* 상단 메뉴 아래의 진행 선: 스크롤한 만큼 왼쪽에서 오른쪽으로 찬다. 지원하는 브라우저에서만 보인다 */
+.scroll-bar { display: none; }
+@supports (animation-timeline: scroll()) {
+  .scroll-bar {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--c-accent);
+    transform-origin: left;
+    animation: scroll-bar linear both;
+    animation-timeline: scroll(root);
+  }
+}
+@keyframes scroll-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
 
 @media (max-width: 767px) {
   .hero { padding: var(--s-40) 0 var(--s-32); }
@@ -242,12 +306,146 @@ a {
 .section-title { font-size: var(--fs-22); font-weight: 600; }
 .section-note { font-size: var(--fs-14); color: var(--c-text-3); }
 
-/* 프로젝트 카드 */
-.cards {
+/* ---------- 프로젝트 구역 (components/Showcase.tsx) ---------- */
+/* 기본: 프로젝트가 위에서 아래로 쌓인다. 왼쪽에 설명, 오른쪽에 화면 캡처 3장 */
+.work-stage { display: grid; gap: var(--s-48); }
+.work-item {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s-20);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-48);
+  align-items: center;
 }
+.work-item + .work-item { padding-top: var(--s-48); border-top: var(--line); }
+.work-name { font-size: clamp(30px, 3.6vw, 48px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.work-purpose { margin-top: var(--s-12); font-size: var(--fs-20); color: var(--c-text-2); }
+.work-item .card-meta { margin-top: var(--s-12); font-size: var(--fs-14); }
+.work-item .chips { margin-top: var(--s-16); }
+.work-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 48px;
+  margin-top: var(--s-24);
+  padding: 0 var(--s-20);
+  border: 1px solid var(--c-text);
+  border-radius: var(--radius-ctrl);
+  font-size: var(--fs-16);
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--ease), color var(--ease), transform 150ms var(--ease-out);
+}
+.work-more .icon { --icon-size: 16px; transition: transform var(--ease); }
+.work-more:active { transform: scale(0.97); }
+@media (hover: hover) {
+  .work-more:hover { background: var(--c-text); color: var(--c-bg); }
+  .work-more:hover .icon { transform: translateX(4px); }
+}
+
+.work-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-20); }
+.work-shots figure { transition: transform var(--dur-slow) var(--ease-out); }
+.work-shots img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 900 / 1833;
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--c-bg-3);
+  transition: border-color var(--ease);
+}
+.work-shots figcaption { margin-top: var(--s-8); font-size: var(--fs-14); color: var(--c-text-2); }
+/* 캡처에 마우스를 올리면 그 장만 살짝 올라온다 */
+@media (hover: hover) {
+  .work-shots figure:hover { transform: translateY(-8px); }
+  .work-shots figure:hover img { border-color: var(--c-text); }
+}
+
+/* 오른쪽 위의 프로젝트 이름 목록: 고정 연출일 때만 나온다. 현재 프로젝트에 오렌지 점 */
+.work-index { display: flex; gap: var(--s-8); }
+.work-index button {
+  display: flex;
+  align-items: center;
+  gap: var(--s-8);
+  min-height: 44px;
+  padding: 0 var(--s-8);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-14);
+  color: var(--c-text-3);
+  cursor: pointer;
+  transition: color var(--ease);
+}
+.work-index button::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: var(--c-line);
+  transition: background-color var(--ease);
+}
+.work-index button[aria-current="true"] { color: var(--c-text); font-weight: 600; }
+.work-index button[aria-current="true"]::before { background: var(--c-accent); }
+@media (hover: hover) {
+  .work-index button:hover { color: var(--c-text); }
+}
+
+/* 고정 연출: 구역을 프로젝트 수만큼 길게 만들고, 안쪽을 화면에 붙여 둔다.
+   프로젝트는 같은 자리에 겹쳐 두고 현재 것만 보인다. 지나간 것은 위로, 올 것은 아래에서 */
+.work.is-pinned { height: calc(100svh + var(--work-steps) * 70vh); padding: 0; }
+.work.is-pinned .work-pin {
+  position: sticky;
+  top: var(--header-h);
+  height: calc(100svh - var(--header-h));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.work.is-pinned .section-head { align-items: center; padding-top: var(--s-8); margin-bottom: var(--s-16); }
+.work.is-pinned .work-stage { gap: 0; }
+.work.is-pinned .work-item {
+  grid-area: 1 / 1;
+  padding-top: 0;
+  border-top: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(32px);
+  transition: opacity var(--ease), transform var(--dur-slow) var(--ease-out), visibility 0s linear 200ms;
+}
+.work.is-pinned .work-item.is-past { transform: translateY(-32px); }
+.work.is-pinned .work-item.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0s;
+}
+/* 화면 높이에 맞춰 캡처 크기를 줄인다 (캡처는 세로로 길다) */
+.work.is-pinned .work-shots {
+  grid-template-columns: repeat(3, minmax(0, min(230px, calc((100svh - 300px) * 0.49))));
+  justify-content: end;
+}
+/* 캡처 3장은 왼쪽부터 조금씩 늦게 들어온다 */
+.work.is-pinned .work-shots figure {
+  opacity: 0;
+  translate: 0 24px;
+  transition: opacity var(--ease), translate var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.work.is-pinned .is-active .work-shots figure {
+  opacity: 1;
+  translate: 0 0;
+  transition-delay: calc(var(--k) * 70ms + 80ms), calc(var(--k) * 70ms + 80ms), 0s;
+}
+
+@media (max-width: 767px) {
+  .work-item { grid-template-columns: minmax(0, 1fr); gap: var(--s-24); }
+  .work-item + .work-item { padding-top: var(--s-40); }
+  .work-stage { gap: var(--s-40); }
+  .work-purpose { font-size: var(--fs-18); }
+  .work-more { width: 100%; justify-content: center; }
+  .work-shots { gap: var(--s-8); }
+  .work-shots figcaption { font-size: var(--fs-12); }
+}
+
+/* 칩, 준비 중 칸 */
 .card {
   display: flex;
   flex-direction: column;
@@ -256,33 +454,6 @@ a {
   border-radius: var(--radius);
   background: var(--c-bg);
   color: var(--c-text);
-  text-decoration: none;
-  overflow: hidden;
-  transition: border-color var(--ease);
-}
-a.card { cursor: pointer; }
-@media (hover: hover) {
-  a.card:hover { border-color: var(--c-text); color: var(--c-text); }
-  a.card:hover .card-more { color: var(--c-accent); }
-}
-/* 캡처 영역: 회색 바탕 위에 휴대폰 화면을 올리고 아래쪽은 잘라서 위쪽이 보이게 한다 */
-.card-shot {
-  aspect-ratio: 4 / 5;
-  padding: var(--s-24) var(--s-24) 0;
-  background: var(--c-bg-3);
-  overflow: hidden;
-}
-.card-shot img {
-  width: 74%;
-  margin: 0 auto;
-  border: 1px solid var(--c-line-lite);
-  border-radius: var(--radius) var(--radius) 0 0;
-}
-.card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: var(--s-16) var(--s-16) var(--s-20);
 }
 .card-name { display: block; font-size: var(--fs-18); font-weight: 600; }
 .card-purpose { display: block; margin-top: var(--s-4); font-size: var(--fs-14); color: var(--c-text-2); }
@@ -298,46 +469,18 @@ a.card { cursor: pointer; }
   color: var(--c-text-2);
   white-space: nowrap;
 }
-.card-more {
-  display: block;
-  margin-top: auto;
-  padding-top: var(--s-16);
-  font-size: var(--fs-14);
-  font-weight: 600;
-  transition: color var(--ease);
-}
-.card-more.is-muted { font-weight: 400; color: var(--c-text-3); }
 
-/* 준비 중 카드: 점선 테두리 빈 칸 */
+/* 준비 중 칸: 점선 테두리 빈 칸 */
 .card-empty {
   border: 1px dashed var(--c-line);
   background: var(--c-bg-2);
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 320px;
+  min-height: 120px;
   padding: var(--s-24);
 }
 .card-empty .card-purpose { color: var(--c-text-3); }
-
-@media (max-width: 999px) {
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-/* 모바일: 카드 폭을 고정하고 화면 끝에서 잘라 가로로 넘긴다 (스크롤은 이 줄 안에서만) */
-@media (max-width: 767px) {
-  .cards {
-    display: flex;
-    gap: var(--s-12);
-    margin: 0 calc(var(--page-pad) * -1);
-    padding: 0 var(--page-pad) var(--s-8);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 var(--page-pad);
-    scrollbar-width: none;
-  }
-  .cards::-webkit-scrollbar { display: none; }
-  .cards > * { flex: 0 0 240px; scroll-snap-align: start; }
-}
 
 /* 소개 */
 .about-grid {
@@ -774,6 +917,7 @@ a.card { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition: none !important; animation: none !important; }
+  .scroll-bar { display: none; }
 }
 
 /* 케이스 본문에서 문단이 이어질 때의 간격, 과정 칸의 목록 */
@@ -781,5 +925,5 @@ a.card { cursor: pointer; }
 .process-list li { position: relative; padding-left: var(--s-16); color: var(--c-text-2); }
 .process-list li + li { margin-top: var(--s-8); }
 .process-list li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 4px; height: 4px; background: var(--c-text-3); }
-/* next/image는 크기를 속성으로 넣으므로 카드 안 캡처의 높이는 비율대로 따라가게 한다 */
-.card-shot img, .shots img { height: auto; }
+/* next/image는 크기를 속성으로 넣으므로 캡처의 높이는 비율대로 따라가게 한다 */
+.shots img { height: auto; }

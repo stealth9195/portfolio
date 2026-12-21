@@ -36,6 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </ul>
             </nav>
           </div>
+          {/* 페이지를 얼마나 내려왔는지 보여 주는 선. CSS만으로 움직인다 */}
+          <span className="scroll-bar" aria-hidden="true" />
         </header>
         <main id="main">{children}</main>
         <footer className="site-footer">
