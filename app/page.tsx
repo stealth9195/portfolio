@@ -2,7 +2,7 @@ import Showcase from "@/components/Showcase";
 import Strengths from "@/components/Strengths";
 import Reveal from "@/components/Reveal";
 import { site } from "@/content/site";
-import { projects } from "@/content/projects";
+import { projects, upcoming } from "@/content/projects";
 
 export default function Home() {
   const { contact } = site;
@@ -23,18 +23,14 @@ export default function Home() {
       </section>
 
       <Showcase
-        items={projects.map(({ slug, name, purpose, team, period, stack, shots }) => ({
-          slug, name, purpose, team, period, stack, shots,
-        }))}
+        items={[
+          ...projects.map(({ slug, name, purpose, team, period, stack, shots }) => ({
+            slug, name, purpose, team, period, stack, shots,
+          })),
+          // 4차에 채울 칸: 다른 프로젝트와 같은 틀에 빈 칸으로 나온다
+          { slug: null, ...upcoming, team: "", period: "", stack: [], shots: [] },
+        ]}
       />
-
-      {/* 4차에 채울 칸 */}
-      <div className="wrap">
-        <article className="card card-empty" data-reveal>
-          <h3 className="card-name">최종 프로젝트</h3>
-          <p className="card-purpose">준비 중</p>
-        </article>
-      </div>
 
       <section className="section" id="about" aria-labelledby="about-title">
         <div className="wrap">

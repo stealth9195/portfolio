@@ -44,6 +44,8 @@
   /* 나타나고 바뀌는 움직임: 빠르게 출발해 천천히 멈춘다 */
   --ease-out: cubic-bezier(.165, .84, .44, 1);
   --dur-slow: 450ms;
+  /* 첫 화면의 프로젝트가 다음 것으로 넘어가는 주기 */
+  --work-interval: 6s;
   --page-pad: var(--s-48);
   --page-max: 1200px;
   --header-h: 60px;
@@ -335,10 +337,10 @@ a {
   transition: background var(--ease), color var(--ease), transform 150ms var(--ease-out);
 }
 .work-more .icon { --icon-size: 16px; transition: transform var(--ease); }
-.work-more:active { transform: scale(0.97); }
+a.work-more:active { transform: scale(0.97); }
 @media (hover: hover) {
-  .work-more:hover { background: var(--c-text); color: var(--c-bg); }
-  .work-more:hover .icon { transform: translateX(4px); }
+  a.work-more:hover { background: var(--c-text); color: var(--c-bg); }
+  a.work-more:hover .icon { transform: translateX(4px); }
 }
 
 .work-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-20); }
@@ -359,50 +361,81 @@ a {
   .work-shots figure:hover img { border-color: var(--c-text); }
 }
 
-/* 오른쪽 위의 프로젝트 이름 목록: 고정 연출일 때만 나온다. 현재 프로젝트에 오렌지 점 */
-.work-index { display: flex; gap: var(--s-8); }
-.work-index button {
-  display: flex;
-  align-items: center;
-  gap: var(--s-8);
-  min-height: 44px;
-  padding: 0 var(--s-8);
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--fs-14);
-  color: var(--c-text-3);
-  cursor: pointer;
-  transition: color var(--ease);
-}
-.work-index button::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: var(--c-line);
-  transition: background-color var(--ease);
-}
-.work-index button[aria-current="true"] { color: var(--c-text); font-weight: 600; }
-.work-index button[aria-current="true"]::before { background: var(--c-accent); }
-@media (hover: hover) {
-  .work-index button:hover { color: var(--c-text); }
+/* 준비 중인 프로젝트: 누를 수 없는 버튼 자리와 캡처 자리의 빈 칸 */
+.work-more.is-waiting { border-style: dashed; border-color: var(--c-line); font-weight: 400; color: var(--c-text-3); }
+.work-shot-empty {
+  aspect-ratio: 900 / 1833;
+  border: 1px dashed var(--c-line);
+  border-radius: var(--radius);
+  background: var(--c-bg-2);
 }
 
-/* 고정 연출: 구역을 프로젝트 수만큼 길게 만들고, 안쪽을 화면에 붙여 둔다.
-   프로젝트는 같은 자리에 겹쳐 두고 현재 것만 보인다. 지나간 것은 위로, 올 것은 아래에서 */
-.work.is-pinned { height: calc(100svh + var(--work-steps) * 70vh); padding: 0; }
-.work.is-pinned .work-pin {
-  position: sticky;
-  top: var(--header-h);
-  height: calc(100svh - var(--header-h));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+/* 오른쪽 위의 프로젝트 이름 버튼: 자동 넘김일 때만 나온다. 현재 프로젝트는 검정으로 채운다 */
+.work-controls { display: flex; align-items: center; gap: var(--s-8); }
+.work-index { display: flex; gap: var(--s-8); }
+.work-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--s-16);
+  border: var(--line);
+  border-radius: var(--radius-ctrl);
+  background: var(--c-bg);
+  font: inherit;
+  font-size: var(--fs-16);
+  font-weight: 600;
+  color: var(--c-text-2);
   overflow: hidden;
+  cursor: pointer;
+  transition: background var(--ease), border-color var(--ease), color var(--ease), transform 150ms var(--ease-out);
 }
-.work.is-pinned .section-head { align-items: center; padding-top: var(--s-8); margin-bottom: var(--s-16); }
-.work.is-pinned .work-stage { gap: 0; }
-.work.is-pinned .work-item {
+.work-tab:active { transform: scale(0.97); }
+.work-tab[aria-current="true"] { background: var(--c-text); border-color: var(--c-text); color: var(--c-bg); }
+@media (hover: hover) {
+  .work-tab:not([aria-current="true"]):hover { border-color: var(--c-text); color: var(--c-text); }
+}
+/* 현재 버튼 아래의 진행 선: 다 차면 다음 프로젝트로 넘어간다 (components/Showcase.tsx).
+   구역이 화면에 보이고 멈춤을 누르지 않았을 때만 흐른다 */
+.work-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: work-progress var(--work-interval) linear forwards paused;
+}
+@keyframes work-progress {
+  to { transform: scaleX(1); }
+}
+.work.is-running .work-progress { animation-play-state: running; }
+/* 읽는 동안 넘어가지 않게: 마우스를 올렸거나 키보드로 안쪽을 짚고 있으면 멈춘다 */
+.work.is-running .work-pin:has(:focus-visible) .work-progress { animation-play-state: paused; }
+@media (hover: hover) {
+  .work.is-running .work-pin:hover .work-progress { animation-play-state: paused; }
+}
+.work-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-ctrl);
+  background: none;
+  color: var(--c-text-2);
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.work-toggle .icon { --icon-size: 16px; }
+@media (hover: hover) {
+  .work-toggle:hover { background: var(--c-bg-3); color: var(--c-text); }
+}
+
+/* 자동 넘김: 프로젝트를 같은 자리에 겹쳐 두고 현재 것만 보인다. 지나간 것은 위로, 올 것은 아래에서 */
+.work.is-rotating .section-head { align-items: center; }
+.work.is-rotating .work-stage { gap: 0; }
+.work.is-rotating .work-item {
   grid-area: 1 / 1;
   padding-top: 0;
   border-top: 0;
@@ -411,25 +444,24 @@ a {
   transform: translateY(32px);
   transition: opacity var(--ease), transform var(--dur-slow) var(--ease-out), visibility 0s linear 200ms;
 }
-.work.is-pinned .work-item.is-past { transform: translateY(-32px); }
-.work.is-pinned .work-item.is-active {
+.work.is-rotating .work-item.is-past { transform: translateY(-32px); }
+.work.is-rotating .work-item.is-active {
   opacity: 1;
   visibility: visible;
   transform: none;
   transition-delay: 0s;
 }
-/* 화면 높이에 맞춰 캡처 크기를 줄인다 (캡처는 세로로 길다) */
-.work.is-pinned .work-shots {
-  grid-template-columns: repeat(3, minmax(0, min(230px, calc((100svh - 300px) * 0.49))));
+.work.is-rotating .work-shots {
+  grid-template-columns: repeat(3, minmax(0, 230px));
   justify-content: end;
 }
 /* 캡처 3장은 왼쪽부터 조금씩 늦게 들어온다 */
-.work.is-pinned .work-shots figure {
+.work.is-rotating .work-shots figure {
   opacity: 0;
   translate: 0 24px;
   transition: opacity var(--ease), translate var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
 }
-.work.is-pinned .is-active .work-shots figure {
+.work.is-rotating .is-active .work-shots figure {
   opacity: 1;
   translate: 0 0;
   transition-delay: calc(var(--k) * 70ms + 80ms), calc(var(--k) * 70ms + 80ms), 0s;
@@ -445,18 +477,7 @@ a {
   .work-shots figcaption { font-size: var(--fs-12); }
 }
 
-/* 칩, 준비 중 칸 */
-.card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 1px solid var(--c-line);
-  border-radius: var(--radius);
-  background: var(--c-bg);
-  color: var(--c-text);
-}
-.card-name { display: block; font-size: var(--fs-18); font-weight: 600; }
-.card-purpose { display: block; margin-top: var(--s-4); font-size: var(--fs-14); color: var(--c-text-2); }
+/* 칩 */
 .card-meta { display: block; margin-top: var(--s-8); font-size: var(--fs-12); color: var(--c-text-3); }
 .chips { display: flex; flex-wrap: wrap; gap: var(--s-4); margin-top: var(--s-12); }
 .chip {
@@ -469,18 +490,6 @@ a {
   color: var(--c-text-2);
   white-space: nowrap;
 }
-
-/* 준비 중 칸: 점선 테두리 빈 칸 */
-.card-empty {
-  border: 1px dashed var(--c-line);
-  background: var(--c-bg-2);
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-height: 120px;
-  padding: var(--s-24);
-}
-.card-empty .card-purpose { color: var(--c-text-3); }
 
 /* 소개 */
 .about-grid {

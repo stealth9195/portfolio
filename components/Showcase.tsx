@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Shot } from "@/content/projects";
 
 export type ShowcaseItem = {
-  slug: string;
+  slug: string | null; // null이면 준비 중인 프로젝트라 상세 페이지가 없다
   name: string;
   purpose: string;
   team: string;
@@ -15,132 +15,141 @@ export type ShowcaseItem = {
   shots: Shot[];
 };
 
-// 넓고 충분히 높은 화면에서, 움직임 줄이기 설정이 꺼져 있을 때만 고정 연출을 켠다.
-const PIN_QUERY =
-  "(min-width: 1000px) and (min-height: 640px) and (prefers-reduced-motion: no-preference)";
+// 넓은 화면에서, 움직임 줄이기 설정이 꺼져 있을 때만 자동 넘김을 켠다.
+const ROTATE_QUERY = "(min-width: 1000px) and (prefers-reduced-motion: no-preference)";
 
 // 첫 화면의 프로젝트 구역.
-// 연출이 켜지면 구역을 화면에 붙여 두고(position: sticky), 스크롤한 만큼 프로젝트를 차례로 바꾼다.
-// 오른쪽 위의 프로젝트 이름을 누르면 그 프로젝트 위치로 스크롤한다.
-// 연출이 꺼지면(좁은 화면, 낮은 화면, 움직임 줄이기, 스크립트 실패) 프로젝트가 위에서 아래로 쌓여 전부 보인다.
+// 자동 넘김이 켜지면 프로젝트를 같은 자리에 겹쳐 두고, 일정 시간마다 다음 프로젝트로 바꾼다.
+// 넘기는 시점은 타이머가 아니라 현재 이름 버튼 아래 진행 선의 CSS 애니메이션이 끝나는 때다.
+// 그래서 CSS에서 진행 선을 멈추면(마우스를 올렸을 때, 키보드로 안쪽을 짚었을 때) 넘김도 같이 멈춘다.
+// 오른쪽 위의 프로젝트 이름을 누르면 그 프로젝트로 바로 바뀐다.
+// 자동 넘김이 꺼지면(좁은 화면, 움직임 줄이기, 스크립트 실패) 프로젝트가 위에서 아래로 쌓여 전부 보인다.
 export default function Showcase({ items }: { items: ShowcaseItem[] }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const pinRef = useRef<HTMLDivElement>(null);
-  const [pinned, setPinned] = useState(false);
+  const [rotating, setRotating] = useState(false);
   const [active, setActive] = useState(0);
+  const [inView, setInView] = useState(false);
+  const [stopped, setStopped] = useState(false); // 멈춤 버튼을 누른 상태
   const n = items.length;
 
   useEffect(() => {
-    const mq = window.matchMedia(PIN_QUERY);
-    const sync = () => setPinned(mq.matches);
+    const mq = window.matchMedia(ROTATE_QUERY);
+    const sync = () => setRotating(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  // 고정된 동안 스크롤할 수 있는 거리(구역 높이 - 붙어 있는 화면 높이)와 지금까지 스크롤한 거리
-  const measure = () => {
-    const section = sectionRef.current;
-    const pin = pinRef.current;
-    if (!section || !pin) return null;
-    const stickyTop = parseFloat(getComputedStyle(pin).top) || 0;
-    const rect = section.getBoundingClientRect();
-    return { range: rect.height - pin.offsetHeight, scrolled: stickyTop - rect.top };
-  };
-
+  // 구역이 화면에 보일 때만 넘긴다. 보이지 않는 동안 혼자 넘어가 있지 않게 한다.
   useEffect(() => {
-    if (!pinned) return;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const m = measure();
-      if (!m || m.range <= 0) return;
-      const progress = Math.min(Math.max(m.scrolled / m.range, 0), 1);
-      setActive(Math.min(n - 1, Math.floor(progress * n)));
-    };
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, [pinned, n]);
+    const section = sectionRef.current;
+    if (!rotating || !section) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.5 });
+    io.observe(section);
+    return () => io.disconnect();
+  }, [rotating]);
 
-  // 프로젝트 이름을 눌렀을 때: 그 프로젝트가 보이는 스크롤 구간의 가운데로 옮긴다.
-  const goTo = (i: number) => {
-    const m = measure();
-    if (!m) return;
-    window.scrollTo({ top: window.scrollY - m.scrolled + (m.range * (i + 0.5)) / n });
-  };
+  const running = rotating && inView && !stopped;
 
   return (
     <section
-      className={`section work${pinned ? " is-pinned" : ""}`}
+      className={`section work${rotating ? " is-rotating" : ""}${running ? " is-running" : ""}`}
       id="projects"
       aria-labelledby="projects-title"
       ref={sectionRef}
-      style={{ "--work-steps": n - 1 } as React.CSSProperties}
     >
-      <div className="work-pin" ref={pinRef}>
+      <div className="work-pin">
         <div className="wrap">
           <div className="section-head">
             <h2 className="section-title" id="projects-title">프로젝트</h2>
-            {pinned && (
-              <ol className="work-index" aria-label="프로젝트 바로 가기">
-                {items.map((p, i) => (
-                  <li key={p.slug}>
-                    <button
-                      type="button"
-                      aria-current={i === active ? "true" : undefined}
-                      onClick={() => goTo(i)}
-                    >
-                      {p.name}
-                    </button>
-                  </li>
-                ))}
-              </ol>
+            {rotating && (
+              <div className="work-controls">
+                <ol className="work-index" aria-label="프로젝트 바로 가기">
+                  {items.map((p, i) => (
+                    <li key={p.name}>
+                      <button
+                        type="button"
+                        className="work-tab"
+                        aria-current={i === active ? "true" : undefined}
+                        onClick={() => setActive(i)}
+                      >
+                        {p.name}
+                        {i === active && (
+                          <span
+                            className="work-progress"
+                            aria-hidden="true"
+                            onAnimationEnd={() => setActive((a) => (a + 1) % n)}
+                          />
+                        )}
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+                <button
+                  type="button"
+                  className="work-toggle"
+                  aria-label={stopped ? "자동 넘김 다시 시작" : "자동 넘김 멈춤"}
+                  onClick={() => setStopped((s) => !s)}
+                >
+                  <svg className="icon" viewBox="0 0 16 16" aria-hidden="true">
+                    {stopped ? (
+                      <path d="M5 3.5v9l7-4.5z" strokeLinejoin="round" />
+                    ) : (
+                      <path d="M5.5 3.5v9M10.5 3.5v9" strokeLinecap="round" />
+                    )}
+                  </svg>
+                </button>
+              </div>
             )}
           </div>
 
           <div className="work-stage">
             {items.map((p, i) => {
-              const state = !pinned || i === active ? " is-active" : i < active ? " is-past" : "";
+              const state = !rotating || i === active ? " is-active" : i < active ? " is-past" : "";
               return (
-                <article className={`work-item${state}`} key={p.slug}>
+                <article className={`work-item${state}`} key={p.name}>
                   <div className="work-text">
                     <h3 className="work-name">{p.name}</h3>
                     <p className="work-purpose">{p.purpose}</p>
-                    <p className="card-meta">{p.team}, {p.period}</p>
-                    <ul className="chips" aria-label="사용 기술">
-                      {p.stack.map((t) => (
-                        <li className="chip" key={t}>{t}</li>
-                      ))}
-                    </ul>
-                    <Link className="work-more" href={`/projects/${p.slug}`} aria-label={`${p.name} 사례 보기`}>
-                      사례 보기
-                      <svg className="icon" viewBox="0 0 16 16" aria-hidden="true">
-                        <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    </Link>
+                    {p.team && <p className="card-meta">{p.team}, {p.period}</p>}
+                    {p.stack.length > 0 && (
+                      <ul className="chips" aria-label="사용 기술">
+                        {p.stack.map((t) => (
+                          <li className="chip" key={t}>{t}</li>
+                        ))}
+                      </ul>
+                    )}
+                    {p.slug ? (
+                      <Link className="work-more" href={`/projects/${p.slug}`} aria-label={`${p.name} 사례 보기`}>
+                        사례 보기
+                        <svg className="icon" viewBox="0 0 16 16" aria-hidden="true">
+                          <path d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </Link>
+                    ) : (
+                      <span className="work-more is-waiting">사례 준비 중</span>
+                    )}
                   </div>
                   <div className="work-shots">
-                    {p.shots.map((s, k) => (
-                      <figure key={s.caption} style={{ "--k": k } as React.CSSProperties}>
-                        <Image
-                          src={s.src}
-                          alt={s.alt}
-                          sizes="(max-width: 767px) 30vw, 230px"
-                          priority={i === 0}
-                        />
-                        <figcaption>{s.caption}</figcaption>
-                      </figure>
-                    ))}
+                    {p.shots.length > 0
+                      ? p.shots.map((s, k) => (
+                          <figure key={s.caption} style={{ "--k": k } as React.CSSProperties}>
+                            <Image
+                              src={s.src}
+                              alt={s.alt}
+                              sizes="(max-width: 767px) 30vw, 230px"
+                              priority={i === 0}
+                            />
+                            <figcaption>{s.caption}</figcaption>
+                          </figure>
+                        ))
+                      : // 캡처가 아직 없는 프로젝트: 같은 크기의 빈 칸 3개
+                        [0, 1, 2].map((k) => (
+                          <figure key={k} style={{ "--k": k } as React.CSSProperties}>
+                            <div className="work-shot-empty" />
+                            <figcaption>준비 중</figcaption>
+                          </figure>
+                        ))}
                   </div>
                 </article>
               );
