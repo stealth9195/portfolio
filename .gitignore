@@ -10,6 +10,7 @@ out/
 *.log
 next-env.d.ts
 design/시안/
+design/발표-시안/
 .wrangler/
 
 # 공개하지 않는 문서(대화 원문 인용, PC 폴더 경로가 들어 있음)
