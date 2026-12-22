@@ -9,10 +9,11 @@ out/
 .worktrees/
 *.log
 next-env.d.ts
-design/시안/
-design/발표-시안/
+/shots/
 .wrangler/
 
 # 공개하지 않는 문서(대화 원문 인용, PC 폴더 경로가 들어 있음)
+design/
+docs/발표준비/
 brand-근거.md
 rules/웹-사이트.md
