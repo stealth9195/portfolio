@@ -75,7 +75,9 @@ export default function Stage({ children }: { children: React.ReactNode }) {
         const start = Math.floor(at / step) * step + hold;
         const p = (at - start) / fade;
         if (p <= 0 || p >= 1 || start >= total) return progress;
-        const goNext = self && self.direction > 0 ? p > 0.12 : p > 0.88;
+        // 2%는 픽셀 반올림 오차만 거르는 값이다. 12%로 두었더니 방향키 한 번(40px)이 기준에 못 미쳐
+        // 누를 때마다 제자리로 돌아가, 방향키로는 다음 구역으로 갈 수 없었다
+        const goNext = self && self.direction > 0 ? p > 0.02 : p > 0.98;
         return (goNext ? start + fade : start) / total;
       };
 
@@ -114,18 +116,7 @@ export default function Stage({ children }: { children: React.ReactNode }) {
       };
       stage!.addEventListener("focusin", onFocus);
 
-      // Next의 Link는 목적지 요소가 이미 화면 안에 있으면 스크롤하지 않는다. 겹친 구역은 늘 화면 안에 있는 것으로
-      // 판정되어 메뉴를 다시 눌러도 움직이지 않으므로, 같은 페이지의 #구역 링크는 직접 스크롤한다
-      const onClick = (e: MouseEvent) => {
-        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-        const link = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[href*='#']");
-        if (!link || link.pathname !== window.location.pathname) return;
-        panels.find((p) => p.id && `#${p.id}` === link.hash)?.scrollIntoView();
-      };
-      document.addEventListener("click", onClick);
-
       return () => {
-        document.removeEventListener("click", onClick);
         stage!.removeEventListener("focusin", onFocus);
         stage!.classList.remove("is-staged");
         panels.forEach((p) => p.removeAttribute("data-current"));

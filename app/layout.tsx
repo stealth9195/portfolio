@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import HashScroll from "@/components/HashScroll";
 import { site } from "@/content/site";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <HashScroll />
         <a className="skip" href="#main">
           본문으로 건너뛰기
         </a>
@@ -33,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <ul>
                 <li><Link href="/#projects">프로젝트</Link></li>
                 <li><Link href="/#about">일하는 방식</Link></li>
-                <li><a href="#contact">연락</a></li>
+                <li><Link href="#contact">연락</Link></li>
               </ul>
             </nav>
           </div>

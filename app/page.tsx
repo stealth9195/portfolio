@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Showcase from "@/components/Showcase";
 import Stage from "@/components/Stage";
 import Strengths from "@/components/Strengths";
@@ -18,7 +19,7 @@ export default function Home() {
                 ))}
               </h1>
               <p className="hero-lead enter" style={{ "--i": 1 } as React.CSSProperties}>{site.tagline}</p>
-              <a className="btn-primary enter" style={{ "--i": 2 } as React.CSSProperties} href="#projects">프로젝트 보기</a>
+              <Link className="btn-primary enter" style={{ "--i": 2 } as React.CSSProperties} href="#projects">프로젝트 보기</Link>
             </div>
             <div className="enter" style={{ "--i": 3 } as React.CSSProperties}>
               <Strengths items={site.strengths} />

@@ -93,6 +93,7 @@ ul, ol { padding: 0; list-style: none; }
 img { display: block; max-width: 100%; height: auto; }
 
 ::selection { background: var(--c-black); color: #fff; }
+.is-dark ::selection { background: #fff; color: #000; }
 
 a {
   color: inherit;
@@ -980,3 +981,28 @@ a.work-more:active { transform: scale(0.97); }
 .process-list li::before { content: ""; position: absolute; left: 0; top: 0.7em; width: 4px; height: 4px; background: var(--c-text-3); }
 /* next/image는 크기를 속성으로 넣으므로 캡처의 높이는 비율대로 따라가게 한다 */
 .shots img { height: auto; }
+
+/* ---------- 인쇄, PDF로 저장 ---------- */
+/* 스크롤에 맞춰 숨겨 둔 구역과 프로젝트가 빈 칸으로 찍히지 않게, 겹침을 풀고 모두 보이게 한다.
+   Stage.tsx가 요소에 직접 넣은 투명도를 이겨야 해서 !important를 쓴다 */
+@media print {
+  .site-header { position: static; background: none !important; color: #000; }
+  .stage.is-staged { height: auto; }
+  .is-staged .panel,
+  .is-staged .panel-view { position: static; height: auto; overflow: visible; }
+  .panel-view { min-height: 0; opacity: 1 !important; }
+  .panel-body,
+  [data-fade],
+  .work.is-rotating .work-shots figure { opacity: 1 !important; filter: none !important; translate: none; }
+  .work-controls { display: none; }
+  .work-item,
+  .work-item:first-child,
+  .work.is-rotating .work-item {
+    grid-area: auto;
+    min-height: 0;
+    padding: var(--s-24) 0;
+    visibility: visible;
+    transform: none;
+    break-inside: avoid;
+  }
+}

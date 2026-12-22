@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 // 케이스 상세의 목차. 스크롤 위치에 따라 지금 보고 있는 구역을 표시한다.
@@ -51,9 +52,9 @@ export default function Toc({ items }: { items: { id: string; label: string }[] 
       <ol>
         {items.map((it, i) => (
           <li key={it.id}>
-            <a href={`#${it.id}`} aria-current={i === current ? "true" : undefined}>
+            <Link href={`#${it.id}`} aria-current={i === current ? "true" : undefined}>
               {it.label}
-            </a>
+            </Link>
           </li>
         ))}
       </ol>

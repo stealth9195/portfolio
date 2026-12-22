@@ -19,7 +19,7 @@ Next.js App Router로 만들고 정적 HTML로 내보냅니다. 서버에서 처
 | 위치 | 내용 |
 |---|---|
 | `app/page.tsx` | 첫 화면. 한 줄 소개, 대표 역량, 프로젝트, 일하는 방식 |
-| `components/` | 화면의 움직이는 부분. 프로젝트 자동 넘김(`Showcase.tsx`), 대표 역량 펼침(`Strengths.tsx`), 스크롤 구역 전환(`Stage.tsx`, GSAP ScrollTrigger), 용어 검색(`TermSearch.tsx`) |
+| `components/` | 화면의 움직이는 부분. 프로젝트 자동 넘김(`Showcase.tsx`), 대표 역량 펼침(`Strengths.tsx`), 스크롤 구역 전환(`Stage.tsx`, GSAP ScrollTrigger), 용어 검색(`TermSearch.tsx`), 페이지 안 구역 이동(`HashScroll.tsx`) |
 | `app/projects/[slug]/page.tsx` | 케이스 상세. 프로젝트마다 빌드할 때 페이지를 하나씩 만듭니다 |
 | `app/term/page.tsx` | 용어 정리 페이지 |
 | `content/site.ts`, `content/projects.ts`, `content/terms.ts` | 사이트에 들어가는 문구. 문구는 이 세 파일에만 둡니다 |
