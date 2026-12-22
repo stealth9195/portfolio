@@ -245,9 +245,10 @@ html:has(.is-staged) { scroll-behavior: auto; }
 .hero-title {
   font-size: var(--fs-hero);
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
+.hero-title span { display: block; }
 .hero-lead {
   margin-top: var(--s-20);
   max-width: 34em;

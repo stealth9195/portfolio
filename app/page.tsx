@@ -12,7 +12,11 @@ export default function Home() {
         <div className="panel-view">
           <div className="panel-body wrap hero-grid" data-fade>
             <div>
-              <h1 className="hero-title enter" id="hero-title">{site.role}</h1>
+              <h1 className="hero-title enter" id="hero-title" lang="en">
+                {site.headline.map((word) => (
+                  <span key={word}>{word} </span>
+                ))}
+              </h1>
               <p className="hero-lead enter" style={{ "--i": 1 } as React.CSSProperties}>{site.tagline}</p>
               <a className="btn-primary enter" style={{ "--i": 2 } as React.CSSProperties} href="#projects">프로젝트 보기</a>
             </div>
