@@ -15,5 +15,8 @@ next-env.d.ts
 # 공개하지 않는 문서(대화 원문 인용, PC 폴더 경로가 들어 있음)
 design/
 docs/발표준비/
+docs/위임로그/
+docs/역량-매트릭스.md
+brand.md
 brand-근거.md
 rules/웹-사이트.md
