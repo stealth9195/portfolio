@@ -42,12 +42,12 @@ export default function Home() {
         <div className="panel-view">
           <div className="panel-body wrap about-grid">
             <div data-fade>
-              <h2 className="about-title" id="about-title">일하는 방식</h2>
+              <h2 className="about-title" id="about-title" lang="en">How I Work</h2>
               <p className="about-intro">{site.about.intro}</p>
             </div>
             <div className="about-side">
               <div className="about-block" data-fade>
-                <h3>AI를 쓰는 방식</h3>
+                <h3 lang="en">Working with AI</h3>
                 <ul className="plain-list">
                   {site.about.aiWays.map((t) => (
                     <li key={t}>{t}</li>
@@ -55,7 +55,7 @@ export default function Home() {
                 </ul>
               </div>
               <div className="about-block" data-fade>
-                <h3>쓸 줄 아는 도구</h3>
+                <h3 lang="en">Tools</h3>
                 <ul className="chips">
                   {site.about.tools.map((t) => (
                     <li className="chip" key={t}>{t}</li>

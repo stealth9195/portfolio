@@ -28,14 +28,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <header className="site-header">
           <div className="wrap">
-            <Link className="site-name" href="/">
-              포트폴리오
+            <Link className="site-name" href="/" lang="en">
+              Portfolio
             </Link>
             <nav className="site-nav" aria-label="주 메뉴">
               <ul>
-                <li><Link href="/#projects">프로젝트</Link></li>
-                <li><Link href="/#about">일하는 방식</Link></li>
-                <li><Link href="#contact">연락</Link></li>
+                <li><Link href="/#projects" lang="en">Projects</Link></li>
+                <li><Link href="/#about" lang="en">How I Work</Link></li>
+                <li><Link href="#contact" lang="en">Contact</Link></li>
               </ul>
             </nav>
           </div>
@@ -54,11 +54,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </dd>
               </div>
               <div>
-                <dt>이메일</dt>
+                <dt lang="en">Email</dt>
                 <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "준비 중"}</dd>
               </div>
               <div>
-                <dt>이력서 PDF</dt>
+                <dt lang="en">Resume</dt>
                 <dd>{contact.resumePdf ? <a href={contact.resumePdf}>내려받기</a> : "준비 중"}</dd>
               </div>
             </dl>

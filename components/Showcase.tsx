@@ -61,7 +61,7 @@ export default function Showcase({ items }: { items: ShowcaseItem[] }) {
       <div className="panel-view work-pin" ref={viewRef}>
         <div className="panel-body wrap">
           <div className="section-head">
-            <h2 className="section-title" id="projects-title">프로젝트</h2>
+            <h2 className="section-title" id="projects-title" lang="en">Projects</h2>
             {rotating && (
               <div className="work-controls">
                 <ol className="work-index" aria-label="프로젝트 바로 가기">
