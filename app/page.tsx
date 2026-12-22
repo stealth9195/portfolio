@@ -1,23 +1,24 @@
 import Showcase from "@/components/Showcase";
+import Stage from "@/components/Stage";
 import Strengths from "@/components/Strengths";
-import Reveal from "@/components/Reveal";
 import { site } from "@/content/site";
 import { projects, upcoming } from "@/content/projects";
 
+// 구역마다 panel(스크롤 길이) > panel-view(화면 하나를 채우는 바탕) > panel-body(흐려지는 내용) 순서로 감싼다.
 export default function Home() {
-  const { contact } = site;
   return (
-    <>
-      <Reveal />
-      <section className="hero" aria-labelledby="hero-title">
-        <div className="wrap hero-grid">
-          <div>
-            <h1 className="hero-title enter" id="hero-title">{site.role}</h1>
-            <p className="hero-lead enter" style={{ "--i": 1 } as React.CSSProperties}>{site.tagline}</p>
-            <a className="btn-primary enter" style={{ "--i": 2 } as React.CSSProperties} href="#projects">프로젝트 보기</a>
-          </div>
-          <div className="enter" style={{ "--i": 3 } as React.CSSProperties}>
-            <Strengths items={site.strengths} />
+    <Stage>
+      <section className="panel" aria-labelledby="hero-title">
+        <div className="panel-view">
+          <div className="panel-body wrap hero-grid" data-fade>
+            <div>
+              <h1 className="hero-title enter" id="hero-title">{site.role}</h1>
+              <p className="hero-lead enter" style={{ "--i": 1 } as React.CSSProperties}>{site.tagline}</p>
+              <a className="btn-primary enter" style={{ "--i": 2 } as React.CSSProperties} href="#projects">프로젝트 보기</a>
+            </div>
+            <div className="enter" style={{ "--i": 3 } as React.CSSProperties}>
+              <Strengths items={site.strengths} />
+            </div>
           </div>
         </div>
       </section>
@@ -32,69 +33,34 @@ export default function Home() {
         ]}
       />
 
-      <section className="section" id="about" aria-labelledby="about-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 className="section-title" id="about-title">소개</h2>
-          </div>
-          <div className="about-grid">
-            <div className="about-block" data-reveal>
-              <h3>하는 일</h3>
-              <p>{site.about.intro}</p>
+      <section className="panel" id="about" aria-labelledby="about-title">
+        <div className="panel-view">
+          <div className="panel-body wrap about-grid">
+            <div data-fade>
+              <h2 className="about-title" id="about-title">일하는 방식</h2>
+              <p className="about-intro">{site.about.intro}</p>
             </div>
-            <div className="about-block" data-reveal>
-              <h3>쓸 줄 아는 도구</h3>
-              <ul className="chips">
-                {site.about.tools.map((t) => (
-                  <li className="chip" key={t}>{t}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="about-block" data-reveal>
-              <h3>AI를 쓰는 방식</h3>
-              <ul className="plain-list">
-                {site.about.aiWays.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
+            <div className="about-side">
+              <div className="about-block" data-fade>
+                <h3>AI를 쓰는 방식</h3>
+                <ul className="plain-list">
+                  {site.about.aiWays.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="about-block" data-fade>
+                <h3>쓸 줄 아는 도구</h3>
+                <ul className="chips">
+                  {site.about.tools.map((t) => (
+                    <li className="chip" key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>
       </section>
-
-      <section className="section" id="contact" aria-labelledby="contact-title">
-        <div className="wrap">
-          <div className="section-head">
-            <h2 className="section-title" id="contact-title">연락</h2>
-          </div>
-          <dl className="info-list" data-reveal>
-            <div className="info-row">
-              <dt>GitHub</dt>
-              <dd>
-                <a href={`https://${contact.github}`} target="_blank" rel="noopener">
-                  {contact.github}
-                </a>
-              </dd>
-            </div>
-            <div className="info-row">
-              <dt>이메일</dt>
-              {contact.email ? (
-                <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
-              ) : (
-                <dd className="muted">준비 중</dd>
-              )}
-            </div>
-            <div className="info-row">
-              <dt>이력서 PDF</dt>
-              {contact.resumePdf ? (
-                <dd><a href={contact.resumePdf}>내려받기</a></dd>
-              ) : (
-                <dd className="muted">준비 중</dd>
-              )}
-            </div>
-          </dl>
-        </div>
-      </section>
-    </>
+    </Stage>
   );
 }

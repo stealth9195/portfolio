@@ -21,7 +21,7 @@
   --fs-20: 20px;
   --fs-22: 22px;
   --fs-30: 30px;
-  --fs-hero: clamp(40px, 6vw, 64px); /* 첫 화면 큰 제목만 단계 밖의 크기를 쓴다 */
+  --fs-hero: clamp(40px, 6.2vw, 88px); /* 첫 화면 큰 제목만 단계 밖의 크기를 쓴다 */
 
   /* 간격 */
   --s-4: 4px;
@@ -46,11 +46,27 @@
   --dur-slow: 450ms;
   /* 첫 화면의 프로젝트가 다음 것으로 넘어가는 주기 */
   --work-interval: 6s;
+  /* 첫 화면의 구역 전환(components/Stage.tsx): 머무는 길이와 바뀌는 길이. 단위는 화면 높이의 % */
+  --hold: 40;
+  --fade: 60;
   --page-pad: var(--s-48);
   --page-max: 1200px;
   --header-h: 60px;
 
   --font: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+
+/* 검은 구역과 그 위의 상단 메뉴: 같은 변수의 값만 뒤집는다 */
+.is-dark,
+[data-tone="dark"] .site-header {
+  --c-text: #fff;
+  --c-text-2: #c4c4c4;
+  --c-text-3: #949494;
+  --c-bg: #000;
+  --c-bg-2: #161616;
+  --c-bg-3: #262626;
+  --c-line: #4d4d4d;
+  --c-line-lite: #262626;
 }
 
 /* ---------- 기본 ---------- */
@@ -92,7 +108,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--c-black);
+  outline: 2px solid var(--c-text);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -140,8 +156,15 @@ a {
   top: 0;
   z-index: 10;
   background: var(--c-bg);
+  color: var(--c-text);
   border-bottom: 1px solid var(--c-line-lite);
+  transition: background-color var(--ease), color var(--ease);
 }
+/* 첫 화면은 구역의 바탕색으로 나누므로 메뉴 아래 선과 진행 선을 두지 않는다 */
+body:has(.stage) .site-header { border-bottom: 0; }
+body:has(.stage) .scroll-bar { display: none; }
+/* 구역을 겹친 동안에는 메뉴 바탕색도 스크롤에 맞춰 바뀐다(Stage.tsx) */
+body:has(.is-staged) .site-header { transition: color var(--ease); }
 .site-header .wrap {
   display: flex;
   align-items: center;
@@ -167,14 +190,57 @@ a {
   .site-nav a { padding: 0 var(--s-8); }
 }
 
-/* 첫 화면: 좌우 두 단 */
-.hero { padding: var(--s-48) 0 var(--s-24); }
+/* ---------- 첫 화면의 구역 (components/Stage.tsx) ---------- */
+/* 기본: 구역 하나가 화면 하나를 채우고 위에서 아래로 쌓인다 */
+.panel-view {
+  display: flex;
+  align-items: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--s-40) 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+/* 겹친 상태: 구역을 같은 자리에 붙여 두고 투명도만 바꾼다.
+   panel은 스크롤 길이만 차지하는 빈 상자다. 빠르게 스크롤하면 투명도가 조금 늦게 따라오므로,
+   보이는 구간보다 앞뒤로 --hold만큼 더 길게 잡아 사라지는 동안에도 제자리에 붙어 있게 한다 */
+.stage.is-staged {
+  --u: 1vh;
+  --view: calc(100vh - var(--header-h));
+  position: relative;
+  height: calc(var(--view) + (var(--hold) * 3 + var(--fade) * 2) * var(--u));
+}
+.is-staged .panel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* 주소의 #구역으로 갈 때: 전환이 끝나 선명해진 자리에 멈춘다 */
+  scroll-margin-top: calc((var(--hold) + var(--fade)) * var(--u) * -1 - var(--s-24));
+}
+.is-staged .panel[data-current] { pointer-events: auto; }
+.is-staged .panel:first-child { bottom: calc((var(--hold) + var(--fade)) * var(--u)); scroll-margin-top: 0; }
+.is-staged .panel:last-child { top: calc((var(--hold) + var(--fade)) * var(--u)); }
+.is-staged .panel-view {
+  position: sticky;
+  top: var(--header-h);
+  height: var(--view);
+  min-height: 0;
+  overflow: hidden;
+}
+/* 스크롤을 놓았을 때 전환을 마저 넘기는 동작이 브라우저의 부드러운 스크롤과 부딪치지 않게 한다 */
+html:has(.is-staged) { scroll-behavior: auto; }
+
+/* 큰 화면에서는 첫 화면의 내용 폭을 넓혀 화면을 더 채운다 */
+@media (min-width: 1600px) {
+  body:has(.stage) { --page-max: 1440px; }
+}
+
+/* 첫 구역: 좌우 두 단 */
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: var(--s-48);
   align-items: center;
-  min-height: 360px;
 }
 .hero-title {
   font-size: var(--fs-hero);
@@ -209,9 +275,7 @@ a {
   .btn-primary:hover { background: var(--c-text-2); color: var(--c-bg); }
 }
 
-/* 대표 역량: 이름은 늘 보이고, 누른 항목의 설명만 펼친다 */
-.skills { border-top: 1px solid var(--c-text); }
-.skill { border-bottom: 1px solid var(--c-line-lite); }
+/* 대표 역량: 이름은 늘 보이고, 누른 항목의 설명만 펼친다. 항목은 선 없이 간격으로만 나눈다 */
 .skill-head {
   display: grid;
   grid-template-columns: 8px minmax(0, 1fr) 16px;
@@ -260,12 +324,6 @@ a {
   from { opacity: 0; transform: translateY(12px); }
 }
 
-/* 스크롤하다 화면에 들어오는 요소 (components/Reveal.tsx가 값을 바꾼다) */
-[data-reveal] { transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out); }
-[data-reveal="wait"] { opacity: 0; transform: translateY(12px); }
-.about-block:nth-child(2) { transition-delay: 70ms; }
-.about-block:nth-child(3) { transition-delay: 140ms; }
-
 /* 상단 메뉴 아래의 진행 선: 스크롤한 만큼 왼쪽에서 오른쪽으로 찬다. 지원하는 브라우저에서만 보인다 */
 .scroll-bar { display: none; }
 @supports (animation-timeline: scroll()) {
@@ -288,37 +346,26 @@ a {
 }
 
 @media (max-width: 767px) {
-  .hero { padding: var(--s-40) 0 var(--s-32); }
-  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-40); min-height: 0; }
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-40); }
   .hero-lead { font-size: var(--fs-18); }
   .btn-primary { width: 100%; }
 }
 
-/* 구역 공통: 검은 1px 실선 + 제목 */
-.section { padding: var(--s-40) 0; }
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s-16);
-  padding-top: var(--s-20);
-  margin-bottom: var(--s-24);
-  border-top: 1px solid var(--c-text);
-}
-.section-title { font-size: var(--fs-22); font-weight: 600; }
-.section-note { font-size: var(--fs-14); color: var(--c-text-3); }
-
 /* ---------- 프로젝트 구역 (components/Showcase.tsx) ---------- */
-/* 기본: 프로젝트가 위에서 아래로 쌓인다. 왼쪽에 설명, 오른쪽에 화면 캡처 3장 */
-.work-stage { display: grid; gap: var(--s-48); }
+/* 기본: 프로젝트가 위에서 아래로 쌓이고 하나가 화면 하나를 채운다. 왼쪽에 설명, 오른쪽에 화면 캡처 3장 */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-16); }
+.section-title { font-size: var(--fs-30); font-weight: 600; letter-spacing: -0.02em; }
+.work-stage { display: grid; }
 .work-item {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: var(--s-48);
   align-items: center;
+  align-content: center;
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--s-40) 0;
 }
-.work-item + .work-item { padding-top: var(--s-48); border-top: var(--line); }
-.work-name { font-size: clamp(30px, 3.6vw, 48px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.work-name { font-size: clamp(36px, 4vw, 56px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
 .work-purpose { margin-top: var(--s-12); font-size: var(--fs-20); color: var(--c-text-2); }
 .work-item .card-meta { margin-top: var(--s-12); font-size: var(--fs-14); }
 .work-item .chips { margin-top: var(--s-16); }
@@ -329,8 +376,9 @@ a {
   min-height: 48px;
   margin-top: var(--s-24);
   padding: 0 var(--s-20);
-  border: 1px solid var(--c-text);
   border-radius: var(--radius-ctrl);
+  background: var(--c-text);
+  color: var(--c-bg);
   font-size: var(--fs-16);
   font-weight: 600;
   text-decoration: none;
@@ -339,7 +387,7 @@ a {
 .work-more .icon { --icon-size: 16px; transition: transform var(--ease); }
 a.work-more:active { transform: scale(0.97); }
 @media (hover: hover) {
-  a.work-more:hover { background: var(--c-text); color: var(--c-bg); }
+  a.work-more:hover { background: var(--c-text-2); color: var(--c-bg); }
   a.work-more:hover .icon { transform: translateX(4px); }
 }
 
@@ -349,49 +397,45 @@ a.work-more:active { transform: scale(0.97); }
   width: 100%;
   height: auto;
   aspect-ratio: 900 / 1833;
-  border: var(--line);
   border-radius: var(--radius);
   background: var(--c-bg-3);
-  transition: border-color var(--ease);
 }
 .work-shots figcaption { margin-top: var(--s-8); font-size: var(--fs-14); color: var(--c-text-2); }
 /* 캡처에 마우스를 올리면 그 장만 살짝 올라온다 */
 @media (hover: hover) {
   .work-shots figure:hover { transform: translateY(-8px); }
-  .work-shots figure:hover img { border-color: var(--c-text); }
 }
 
 /* 준비 중인 프로젝트: 누를 수 없는 버튼 자리와 캡처 자리의 빈 칸 */
-.work-more.is-waiting { border-style: dashed; border-color: var(--c-line); font-weight: 400; color: var(--c-text-3); }
+.work-more.is-waiting { background: var(--c-bg-2); font-weight: 400; color: var(--c-text-3); }
 .work-shot-empty {
   aspect-ratio: 900 / 1833;
-  border: 1px dashed var(--c-line);
   border-radius: var(--radius);
   background: var(--c-bg-2);
 }
 
-/* 오른쪽 위의 프로젝트 이름 버튼: 자동 넘김일 때만 나온다. 현재 프로젝트는 검정으로 채운다 */
+/* 오른쪽 위의 프로젝트 이름 버튼: 자동 넘김일 때만 나온다. 현재 프로젝트만 흰색으로 채운다 */
 .work-controls { display: flex; align-items: center; gap: var(--s-8); }
 .work-index { display: flex; gap: var(--s-8); }
 .work-tab {
   position: relative;
   min-height: 44px;
   padding: 0 var(--s-16);
-  border: var(--line);
+  border: 0;
   border-radius: var(--radius-ctrl);
-  background: var(--c-bg);
+  background: none;
   font: inherit;
   font-size: var(--fs-16);
   font-weight: 600;
   color: var(--c-text-2);
   overflow: hidden;
   cursor: pointer;
-  transition: background var(--ease), border-color var(--ease), color var(--ease), transform 150ms var(--ease-out);
+  transition: background var(--ease), color var(--ease), transform 150ms var(--ease-out);
 }
 .work-tab:active { transform: scale(0.97); }
-.work-tab[aria-current="true"] { background: var(--c-text); border-color: var(--c-text); color: var(--c-bg); }
+.work-tab[aria-current="true"] { background: var(--c-text); color: var(--c-bg); }
 @media (hover: hover) {
-  .work-tab:not([aria-current="true"]):hover { border-color: var(--c-text); color: var(--c-text); }
+  .work-tab:not([aria-current="true"]):hover { background: var(--c-bg-3); color: var(--c-text); }
 }
 /* 현재 버튼 아래의 진행 선: 다 차면 다음 프로젝트로 넘어간다 (components/Showcase.tsx).
    구역이 화면에 보이고 멈춤을 누르지 않았을 때만 흐른다 */
@@ -421,6 +465,8 @@ a.work-more:active { transform: scale(0.97); }
     animation-play-state: paused;
   }
 }
+/* 구역이 겹쳐 있어도 아직 이 구역 차례가 아니면 흐르지 않는다 */
+.is-staged .work:not([data-current]) .work-progress { animation-play-state: paused; }
 .work-toggle {
   display: grid;
   place-items: center;
@@ -439,12 +485,11 @@ a.work-more:active { transform: scale(0.97); }
 }
 
 /* 자동 넘김: 프로젝트를 같은 자리에 겹쳐 두고 현재 것만 보인다. 지나간 것은 위로, 올 것은 아래에서 */
-.work.is-rotating .section-head { align-items: center; }
-.work.is-rotating .work-stage { gap: 0; }
+.work.is-rotating .work-stage { margin-top: var(--s-40); }
 .work.is-rotating .work-item {
   grid-area: 1 / 1;
-  padding-top: 0;
-  border-top: 0;
+  min-height: 0;
+  padding: 0;
   opacity: 0;
   visibility: hidden;
   transform: translateY(32px);
@@ -458,7 +503,8 @@ a.work-more:active { transform: scale(0.97); }
   transition-delay: 0s;
 }
 .work.is-rotating .work-shots {
-  grid-template-columns: repeat(3, minmax(0, 230px));
+  /* 캡처 높이가 화면 안에 들어가도록 폭을 화면 높이에 맞춰 줄인다. 280px은 메뉴, 제목 줄, 설명, 여백의 합이다 */
+  grid-template-columns: repeat(3, minmax(0, calc((100vh - 280px) * 900 / 1833)));
   justify-content: end;
 }
 /* 캡처 3장은 왼쪽부터 조금씩 늦게 들어온다 */
@@ -475,8 +521,8 @@ a.work-more:active { transform: scale(0.97); }
 
 @media (max-width: 767px) {
   .work-item { grid-template-columns: minmax(0, 1fr); gap: var(--s-24); }
-  .work-item + .work-item { padding-top: var(--s-40); }
-  .work-stage { gap: var(--s-40); }
+  /* 첫 프로젝트는 구역 제목과 한 화면에 들어가게 제목 높이만큼 줄인다 */
+  .work-item:first-child { min-height: calc(100svh - var(--header-h) - 160px); }
   .work-purpose { font-size: var(--fs-18); }
   .work-more { width: 100%; justify-content: center; }
   .work-shots { gap: var(--s-8); }
@@ -489,22 +535,25 @@ a.work-more:active { transform: scale(0.97); }
 .chip {
   display: inline-block;
   padding: 2px var(--s-8);
-  border: 1px solid var(--c-line);
   border-radius: var(--radius-ctrl);
+  background: var(--c-bg-3);
   font-size: var(--fs-12);
   line-height: 1.6;
   color: var(--c-text-2);
   white-space: nowrap;
 }
 
-/* 소개 */
+/* 일하는 방식: 왼쪽에 제목과 하는 일, 오른쪽에 AI를 쓰는 방식과 도구 */
 .about-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-32);
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--s-48);
+  align-items: center;
 }
-.about-block h3 { font-size: var(--fs-16); font-weight: 600; margin-bottom: var(--s-12); }
-.about-block p { font-size: var(--fs-16); color: var(--c-text-2); }
+.about-title { font-size: clamp(36px, 4vw, 56px); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.about-intro { margin-top: var(--s-24); max-width: 30em; font-size: var(--fs-20); line-height: 1.75; color: var(--c-text-2); }
+.about-side { display: grid; gap: var(--s-48); }
+.about-block h3 { font-size: var(--fs-18); font-weight: 600; margin-bottom: var(--s-16); }
 .plain-list li { position: relative; padding-left: var(--s-16); color: var(--c-text-2); }
 .plain-list li + li { margin-top: var(--s-8); }
 .plain-list li::before {
@@ -519,30 +568,18 @@ a.work-more:active { transform: scale(0.97); }
 .about-block .chips { margin-top: 0; }
 .about-block .chip { font-size: var(--fs-14); padding: var(--s-4) var(--s-12); }
 @media (max-width: 999px) {
-  .about-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-24); }
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .about-intro { font-size: var(--fs-18); }
 }
 
-/* 연락, 링크 목록: 이름과 값 두 칸 */
-.info-list { border-top: 1px solid var(--c-line-lite); }
-.info-row {
-  display: grid;
-  grid-template-columns: 160px minmax(0, 1fr);
-  gap: var(--s-16);
-  align-items: center;
-  min-height: 56px;
-  border-bottom: 1px solid var(--c-line-lite);
-}
-.info-row dt { font-size: var(--fs-14); color: var(--c-text-3); }
-.info-row dd { font-size: var(--fs-16); }
-.info-row a { display: inline-flex; align-items: center; min-height: 44px; }
 .muted { color: var(--c-text-3); }
-@media (max-width: 767px) {
-  .info-row { grid-template-columns: 96px minmax(0, 1fr); }
-}
 
-.site-footer { padding: var(--s-32) 0 var(--s-48); font-size: var(--fs-12); color: var(--c-text-3); }
-.footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-16); }
-.footer-inner a { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--fs-14); color: var(--c-text-2); }
+/* 맨 아래: 연락처와 용어 정리 링크 */
+.site-footer { padding: var(--s-40) 0; background: var(--c-bg-3); font-size: var(--fs-14); color: var(--c-text-2); }
+.footer-inner { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-24); }
+.footer-contact { display: flex; flex-wrap: wrap; gap: var(--s-16) var(--s-48); }
+.footer-contact dd { display: flex; align-items: center; min-height: 44px; font-size: var(--fs-16); color: var(--c-text); }
+.footer-inner a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ============ case.html ============ */
 .case-head { padding: var(--s-48) 0 var(--s-40); }

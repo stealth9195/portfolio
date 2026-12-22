@@ -5,6 +5,7 @@
 - 사이트: https://portfolio.bde96.com
 - 첫 화면에 한 줄 소개와 대표 역량 3개를 두고, 프로젝트 구역에서 사례 보기를 누르면 케이스 상세 페이지가 열립니다.
 - 넓은 화면에서는 프로젝트가 6초마다 바뀌고, 위의 프로젝트 이름 버튼으로 바로 고를 수 있습니다. 휴대폰에서는 위에서 아래로 쌓여 보입니다.
+- 넓은 화면에서는 구역마다 화면 하나를 채우고, 스크롤하면 앞 구역이 흐려지며 사라지고 다음 구역이 선명해집니다.
 - 케이스는 feelm, smart-drawer, 나만의 이야기 3개이고, 최종 프로젝트는 같은 틀의 빈 칸으로 준비 중입니다.
 - 용어 정리 페이지(`/term`)에 케이스 글에 나오는 개발 용어의 뜻과 비유를 모았습니다.
 - 모든 케이스를 문제, 내 역할과 판단, 과정, 결과, 배운 점, 링크의 같은 순서로 씁니다.
@@ -17,8 +18,8 @@ Next.js App Router로 만들고 정적 HTML로 내보냅니다. 서버에서 처
 
 | 위치 | 내용 |
 |---|---|
-| `app/page.tsx` | 첫 화면. 한 줄 소개, 대표 역량, 프로젝트, 소개, 연락 |
-| `components/` | 화면의 움직이는 부분. 프로젝트 자동 넘김(`Showcase.tsx`), 대표 역량 펼침(`Strengths.tsx`), 스크롤 등장(`Reveal.tsx`), 용어 검색(`TermSearch.tsx`) |
+| `app/page.tsx` | 첫 화면. 한 줄 소개, 대표 역량, 프로젝트, 일하는 방식 |
+| `components/` | 화면의 움직이는 부분. 프로젝트 자동 넘김(`Showcase.tsx`), 대표 역량 펼침(`Strengths.tsx`), 스크롤 구역 전환(`Stage.tsx`, GSAP ScrollTrigger), 용어 검색(`TermSearch.tsx`) |
 | `app/projects/[slug]/page.tsx` | 케이스 상세. 프로젝트마다 빌드할 때 페이지를 하나씩 만듭니다 |
 | `app/term/page.tsx` | 용어 정리 페이지 |
 | `content/site.ts`, `content/projects.ts`, `content/terms.ts` | 사이트에 들어가는 문구. 문구는 이 세 파일에만 둡니다 |

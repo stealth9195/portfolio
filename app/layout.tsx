@@ -11,8 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const { contact } = site;
   return (
-    <html lang="ko">
+    <html lang="ko" data-scroll-behavior="smooth">
       <head>
         <link
           rel="stylesheet"
@@ -31,8 +32,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav className="site-nav" aria-label="주 메뉴">
               <ul>
                 <li><Link href="/#projects">프로젝트</Link></li>
-                <li><Link href="/#about">소개</Link></li>
-                <li><Link href="/#contact">연락</Link></li>
+                <li><Link href="/#about">일하는 방식</Link></li>
+                <li><a href="#contact">연락</a></li>
               </ul>
             </nav>
           </div>
@@ -40,9 +41,25 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <span className="scroll-bar" aria-hidden="true" />
         </header>
         <main id="main">{children}</main>
-        <footer className="site-footer">
+        {/* 연락처는 따로 구역을 두지 않고 모든 페이지의 맨 아래에 둔다 */}
+        <footer className="site-footer" id="contact">
           <div className="wrap footer-inner">
-            <span>{site.title}</span>
+            <dl className="footer-contact">
+              <div>
+                <dt>GitHub</dt>
+                <dd>
+                  <a href={`https://${contact.github}`} target="_blank" rel="noopener">{contact.github}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>이메일</dt>
+                <dd>{contact.email ? <a href={`mailto:${contact.email}`}>{contact.email}</a> : "준비 중"}</dd>
+              </div>
+              <div>
+                <dt>이력서 PDF</dt>
+                <dd>{contact.resumePdf ? <a href={contact.resumePdf}>내려받기</a> : "준비 중"}</dd>
+              </div>
+            </dl>
             <Link href="/term">용어 정리</Link>
           </div>
         </footer>

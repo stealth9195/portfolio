@@ -25,7 +25,7 @@ const ROTATE_QUERY = "(min-width: 1000px) and (prefers-reduced-motion: no-prefer
 // 오른쪽 위의 프로젝트 이름을 누르면 그 프로젝트로 바로 바뀐다.
 // 자동 넘김이 꺼지면(좁은 화면, 움직임 줄이기, 스크립트 실패) 프로젝트가 위에서 아래로 쌓여 전부 보인다.
 export default function Showcase({ items }: { items: ShowcaseItem[] }) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
   const [rotating, setRotating] = useState(false);
   const [active, setActive] = useState(0);
   const [inView, setInView] = useState(false);
@@ -41,11 +41,12 @@ export default function Showcase({ items }: { items: ShowcaseItem[] }) {
   }, []);
 
   // 구역이 화면에 보일 때만 넘긴다. 보이지 않는 동안 혼자 넘어가 있지 않게 한다.
+  // 구역이 겹쳐 있을 때(components/Stage.tsx)는 현재 구역이 아니면 CSS가 진행 선을 멈춘다.
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!rotating || !section) return;
+    const view = viewRef.current;
+    if (!rotating || !view) return;
     const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.5 });
-    io.observe(section);
+    io.observe(view);
     return () => io.disconnect();
   }, [rotating]);
 
@@ -53,13 +54,12 @@ export default function Showcase({ items }: { items: ShowcaseItem[] }) {
 
   return (
     <section
-      className={`section work${rotating ? " is-rotating" : ""}${running ? " is-running" : ""}`}
+      className={`panel is-dark work${rotating ? " is-rotating" : ""}${running ? " is-running" : ""}`}
       id="projects"
       aria-labelledby="projects-title"
-      ref={sectionRef}
     >
-      <div className="work-pin">
-        <div className="wrap">
+      <div className="panel-view work-pin" ref={viewRef}>
+        <div className="panel-body wrap">
           <div className="section-head">
             <h2 className="section-title" id="projects-title">프로젝트</h2>
             {rotating && (
@@ -107,7 +107,7 @@ export default function Showcase({ items }: { items: ShowcaseItem[] }) {
             {items.map((p, i) => {
               const state = !rotating || i === active ? " is-active" : i < active ? " is-past" : "";
               return (
-                <article className={`work-item${state}`} key={p.name}>
+                <article className={`work-item${state}`} key={p.name} data-fade>
                   <div className="work-text">
                     <h3 className="work-name">{p.name}</h3>
                     <p className="work-purpose">{p.purpose}</p>
