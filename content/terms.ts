@@ -10,6 +10,7 @@ export type Term = {
   analogy: string;
 };
 
+// 분야 id는 용어 id와 겹치면 안 된다. 겹치면 검색과 /term#id 가 용어가 아닌 분야로 간다.
 export type TermGroup = { id: string; label: string; terms: Term[] };
 
 export const termGroups: TermGroup[] = [
@@ -89,7 +90,7 @@ export const termGroups: TermGroup[] = [
     ],
   },
   {
-    id: "server",
+    id: "server-api",
     label: "서버와 API",
     terms: [
       {
@@ -412,7 +413,7 @@ export const termGroups: TermGroup[] = [
     ],
   },
   {
-    id: "deploy",
+    id: "deploy-ops",
     label: "배포와 운영",
     terms: [
       {
